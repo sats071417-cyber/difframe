@@ -349,6 +349,8 @@ extension L10n {
         ("ID（友達追加に使う）", "ID (pour ajouter des amis)"),
         ("IDは、友達が探すときに使います。英小文字・数字・ピリオド・アンダースコアで、3〜20文字。世界の投稿には表示されません。", "Tes amis te trouvent avec cet ID. Lettres minuscules, chiffres, points et tirets bas, de 3 à 20 caractères. Il n'est pas affiché sur les publications du monde."),
         ("このIDは、もう使われています。別のIDにしてください。", "Cet ID est déjà pris. Choisis-en un autre."),
+        ("名前を入れてください", "Entre ton nom."),
+        ("IDを入れてください", "Entre un ID."),
         ("通信できませんでした。電話かWi-Fiを確かめて、もう一度押してください。", "Connexion impossible. Vérifie ta connexion puis réessaie."),
         ("ユーザー", "Utilisateur"),
         ("相手のIDを入力", "Saisis son ID"),

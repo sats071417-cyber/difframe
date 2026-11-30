@@ -56,18 +56,20 @@ struct RequiredProfileView: View {
     @State private var message: String? = nil
     @State private var saving = false
     @State private var loggingIn = false
+    @FocusState private var focus: Field?
+    private enum Field { case name, id }
 
     private var normalized: String { CloudSync.normalizeID(idText) }
     private var idError: String? { HandleRule.error(for: normalized) }
-    private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && idError == nil && !saving
-    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(L("表示される名前"), text: $name)
+                        .focused($focus, equals: .name)
+                        .submitLabel(.next)
+                        .onSubmit { focus = .id }
                 } header: {
                     Text(L("名前"))
                 }
@@ -76,6 +78,9 @@ struct RequiredProfileView: View {
                     HStack(spacing: 2) {
                         Text("@").foregroundStyle(.gray)
                         TextField("ID", text: $idText)
+                            .focused($focus, equals: .id)
+                            .submitLabel(.done)
+                            .onSubmit { tapStart() }
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.asciiCapable)
@@ -95,12 +100,14 @@ struct RequiredProfileView: View {
                 }
 
                 Section {
+                    // いつでも押せるようにする。足りないものがあれば、押したときに理由を出して、その欄に移る
+                    // （灰色で押せないだけだと、なぜ進めないのか分からないため）
                     Button {
-                        save()
+                        tapStart()
                     } label: {
                         if saving { ProgressView().frame(maxWidth: .infinity) } else { Text(L("はじめる")).frame(maxWidth: .infinity) }
                     }
-                    .disabled(!canSave)
+                    .disabled(saving)
                 }
 
                 Section {
@@ -125,6 +132,26 @@ struct RequiredProfileView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// 「はじめる」を押したとき。入力中の文字（日本語の変換中など）を確定させてから確かめる
+    private func tapStart() {
+        guard !saving else { return }
+        focus = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            if name.trimmingCharacters(in: .whitespaces).isEmpty {
+                message = L("名前を入れてください")
+                focus = .name
+            } else if normalized.isEmpty {
+                message = L("IDを入れてください")
+                focus = .id
+            } else if let idError {
+                message = idError
+                focus = .id
+            } else {
+                save()
+            }
+        }
     }
 
     private func save() {
